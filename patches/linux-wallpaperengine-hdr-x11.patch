@@ -2,23 +2,36 @@ diff --git a/src/wallpaper/2d/layers/image/image_layer.h b/src/wallpaper/2d/laye
 index 0000000..0000000 100644
 --- a/src/wallpaper/2d/layers/image/image_layer.h
 +++ b/src/wallpaper/2d/layers/image/image_layer.h
-@@ -150,9 +150,15 @@
+@@ -148,12 +148,16 @@
+-        bool create(int w, int h) {
++        bool create(int w, int h, sg_pixel_format pixel_format = SG_PIXELFORMAT_RGBA8) {
+             reset();
+             sg_image_desc image_desc = {};
              image_desc.usage.color_attachment = true;
              image_desc.width = w;
              image_desc.height = h;
 -            image_desc.pixel_format = SG_PIXELFORMAT_RGBA8;
-+            // Keep HDR values from raymarch and other multi-pass effects between passes.
-+            // Match Scene2DRuntime's float-composition format, with an LDR fallback.
-+            image_desc.pixel_format = SG_PIXELFORMAT_RGBA16F;
++            image_desc.pixel_format = pixel_format;
              image_desc.sample_count = 1;
              image = sg_make_image(&image_desc);
-+            if (image.id == SG_INVALID_ID) {
++            if (image.id == SG_INVALID_ID && pixel_format != SG_PIXELFORMAT_RGBA8) {
 +                image_desc.pixel_format = SG_PIXELFORMAT_RGBA8;
 +                image = sg_make_image(&image_desc);
 +            }
              if (image.id == SG_INVALID_ID) return false;
  
              sg_view_desc texture_desc = {};
+@@ -191,7 +195,9 @@
+             }
+             reset();
+-            if (!buffers[0].create(w, h) || !buffers[1].create(w, h)) {
++            // Keep the expensive HDR format only for named offscreen targets.
++            if (!buffers[0].create(w, h, SG_PIXELFORMAT_RGBA16F) ||
++                !buffers[1].create(w, h, SG_PIXELFORMAT_RGBA16F)) {
+                 reset();
+                 return false;
+             }
+
 diff --git a/src/wallpaper/2d/layers/image/image_layer_effect_chain.cpp b/src/wallpaper/2d/layers/image/image_layer_effect_chain.cpp
 index 0000000..0000000 100644
 --- a/src/wallpaper/2d/layers/image/image_layer_effect_chain.cpp
