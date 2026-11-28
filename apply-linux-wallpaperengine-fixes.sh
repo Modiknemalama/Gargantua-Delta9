@@ -40,7 +40,7 @@ fi
 
 if [[ "$hdr_state" -eq 2 ]]; then
   git -C "$ENGINE_DIR" apply "$HDR_PATCH"
-  echo "HDR: применён RGBA16F для промежуточных буферов."
+  echo "HDR: применён RGBA16F для именованного буфера трассировки."
 fi
 if [[ "$x11_state" -eq 2 ]]; then
   git -C "$ENGINE_DIR" apply "$X11_PATCH"
