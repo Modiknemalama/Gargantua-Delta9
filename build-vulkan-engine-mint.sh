@@ -4,7 +4,7 @@ set -euo pipefail
 # Linux Vulkan renderer dependencies only. No Steam or Windows Wallpaper Engine.
 sudo apt update
 sudo apt install -y build-essential pkg-config git curl ca-certificates \
-  libvulkan-dev mesa-vulkan-drivers vulkan-tools x11-xserver-utils \
+  libvulkan-dev mesa-vulkan-drivers vulkan-tools x11-xserver-utils x11-utils \
   libx11-dev libxcursor-dev libxi-dev libxrandr-dev \
   libavformat-dev libavcodec-dev libavutil-dev libswscale-dev libswresample-dev \
   libva-dev libdrm-dev libpulse-dev
