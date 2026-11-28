@@ -109,7 +109,9 @@ has_visible_fullscreen_window() {
       continue
     fi
 
-    [[ "$window_props" == *"_NET_WM_STATE_FULLSCREEN"* ]] || continue
+    # Treat a window maximized in both dimensions as fullscreen.
+    [[ "$window_props" == *"_NET_WM_STATE_MAXIMIZED_HORZ"* &&
+       "$window_props" == *"_NET_WM_STATE_MAXIMIZED_VERT"* ]] || continue
     # A minimized fullscreen window should not keep the wallpaper paused.
     [[ "$window_props" == *"_NET_WM_STATE_HIDDEN"* ]] && continue
 
