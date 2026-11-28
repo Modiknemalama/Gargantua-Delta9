@@ -36,8 +36,13 @@ diff --git a/src/wallpaper/2d/layers/image/image_layer_effect_chain.cpp b/src/wa
 index 0000000..0000000 100644
 --- a/src/wallpaper/2d/layers/image/image_layer_effect_chain.cpp
 +++ b/src/wallpaper/2d/layers/image/image_layer_effect_chain.cpp
-@@ -159,21 +159,28 @@
+@@ -159,26 +159,33 @@
      trace.render_target_name = pass.render_target;
+     trace.target_image_id = output_image.id;
+     trace.target_view_id = named_target ? named_target->currentWrite().attachment_view.id
+                                         : effect_targets[state.write_index].attachment_view.id;
+     trace.target_width = target_width;
+     trace.target_height = target_height;
 -    trace.target_pixel_format = "RGBA8";
 +    const auto pixelFormatName = [](sg_pixel_format format) {
 +        if (format == SG_PIXELFORMAT_RGBA16F) return "RGBA16F";
@@ -68,6 +73,8 @@ index 0000000..0000000 100644
          binding.width = read_buf.width;
          binding.height = read_buf.height;
          binding.is_render_target = true;
+     };
+ 
 @@ -187,6 +194,5 @@
      TextureBindingTrace slot0;
      slot0.slot = 0;
