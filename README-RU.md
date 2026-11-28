@@ -55,6 +55,20 @@
 
 Лаунчер автоматически выбирает основной монитор, сохраняет 55% исходного масштаба рендеринга и ограничивает частоту 60 FPS.
 
+### Исправления Vulkan-рендерера
+
+Код движка находится в отдельном репозитории. Для локального клона `linux-wallpaperengine` версии, проверенной с этим комплектом:
+
+```bash
+git fetch origin pull/1/head:fix/vulkan-hdr-camera-x11
+git checkout fix/vulkan-hdr-camera-x11
+bash ./apply-linux-wallpaperengine-fixes.sh ~/src/linux-wallpaperengine
+cd ~/src/linux-wallpaperengine
+xmake
+```
+
+Патч переводит только именованные offscreen-буферы (в том числе буфер raymarch) в RGBA16F; обычный буфер итогового постпрохода остаётся RGBA8. X11-патч ищет клиентское окно в дереве окон менеджера и проверяет оба свойства заголовка: `_NET_WM_NAME` и `WM_NAME`. Эти изменения нужно собрать и проверить в активной сессии Cinnamon X11.
+
 ## Самопроверка пакета
 
 - `scene.pkg` имеет PKGV0008-контейнер.
