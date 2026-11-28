@@ -2,7 +2,7 @@ diff --git a/src/wallpaper/2d/layers/image/image_layer.h b/src/wallpaper/2d/laye
 index 0000000..0000000 100644
 --- a/src/wallpaper/2d/layers/image/image_layer.h
 +++ b/src/wallpaper/2d/layers/image/image_layer.h
-@@ -150,9 +150,14 @@
+@@ -150,9 +150,15 @@
              image_desc.usage.color_attachment = true;
              image_desc.width = w;
              image_desc.height = h;
@@ -23,7 +23,7 @@ diff --git a/src/wallpaper/2d/layers/image/image_layer_effect_chain.cpp b/src/wa
 index 0000000..0000000 100644
 --- a/src/wallpaper/2d/layers/image/image_layer_effect_chain.cpp
 +++ b/src/wallpaper/2d/layers/image/image_layer_effect_chain.cpp
-@@ -154,20 +154,28 @@
+@@ -154,21 +154,28 @@
      trace.render_target_name = pass.render_target;
 -    trace.target_pixel_format = "RGBA8";
 +    const auto pixelFormatName = [](sg_pixel_format format) {
