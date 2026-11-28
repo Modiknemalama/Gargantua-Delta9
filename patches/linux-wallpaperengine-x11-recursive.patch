@@ -1,7 +1,7 @@
 diff --git a/src/app/platform/x11_desktop/x11_desktop.cpp b/src/app/platform/x11_desktop/x11_desktop.cpp
 --- a/src/app/platform/x11_desktop/x11_desktop.cpp
 +++ b/src/app/platform/x11_desktop/x11_desktop.cpp
-@@ -38,36 +38,55 @@
+@@ -38,35 +38,54 @@
  // Reads the window's UTF-8 name (_NET_WM_NAME), or an empty string when it has none.
  std::string windowName(Display* dpy, Window window) {
 -    const Atom name_atom = XInternAtom(dpy, "_NET_WM_NAME", True);
