@@ -1,7 +1,43 @@
 diff --git a/src/app/platform/x11_desktop/x11_desktop.cpp b/src/app/platform/x11_desktop/x11_desktop.cpp
 --- a/src/app/platform/x11_desktop/x11_desktop.cpp
 +++ b/src/app/platform/x11_desktop/x11_desktop.cpp
-@@ -54,18 +54,31 @@
+@@ -36,10 +36,22 @@
+ // Reads the window's UTF-8 name (_NET_WM_NAME), or an empty string when it has none.
+ std::string windowName(Display* dpy, Window window) {
+-    const Atom name_atom = XInternAtom(dpy, "_NET_WM_NAME", True);
+-    const Atom utf8 = XInternAtom(dpy, "UTF8_STRING", True);
++    const Atom name_atom = XInternAtom(dpy, "_NET_WM_NAME", False);
++    const Atom utf8 = XInternAtom(dpy, "UTF8_STRING", False);
+     Atom type = None;
+     int format = 0;
+     unsigned long count = 0, remaining = 0;
+     unsigned char* data = nullptr;
+     if (XGetWindowProperty(dpy, window, name_atom, 0, 1024, False, utf8, &type, &format, &count, &remaining, &data) !=
+             Success ||
+-        !data) {
+-        return "";
++        !data || type != utf8 || format != 8) {
++        if (data) XFree(data);
++        data = nullptr;
++    } else {
++        std::string name(reinterpret_cast<char*>(data), count);
++        XFree(data);
++        if (!name.empty()) return name;
+     }
+-    std::string name(reinterpret_cast<char*>(data), count);
+-    XFree(data);
+-    return name;
++
++    // Some X11 clients only set the legacy WM_NAME property (XStoreName).
++    char* legacy_name = nullptr;
++    if (XFetchName(dpy, window, &legacy_name) && legacy_name) {
++        std::string name(legacy_name);
++        XFree(legacy_name);
++        return name;
++    }
++    return "";
+ }
+ 
 -Window findWindow(Display* dpy, const std::string& title) {
 -    Window root = DefaultRootWindow(dpy);
 +Window findWindowRecursive(Display* dpy, Window parent, const std::string& title, int depth) {
@@ -13,9 +49,8 @@ diff --git a/src/app/platform/x11_desktop/x11_desktop.cpp b/src/app/platform/x11
 +    if (!XQueryTree(dpy, parent, &root_return, &parent_return, &children, &child_count)) return None;
  
      Window found = None;
--    for (unsigned int i = 0; i < child_count && found == None; ++i) {
+     for (unsigned int i = 0; i < child_count && found == None; ++i) {
 -        if (windowName(dpy, children[i]) == title) found = children[i];
-+    for (unsigned int i = 0; i < child_count && found == None; ++i) {
 +        if (windowName(dpy, children[i]) == title) {
 +            found = children[i];
 +        } else {
