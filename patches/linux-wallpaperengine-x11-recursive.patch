@@ -1,0 +1,34 @@
+diff --git a/src/app/platform/x11_desktop/x11_desktop.cpp b/src/app/platform/x11_desktop/x11_desktop.cpp
+--- a/src/app/platform/x11_desktop/x11_desktop.cpp
++++ b/src/app/platform/x11_desktop/x11_desktop.cpp
+@@ -54,18 +54,31 @@
+-Window findWindow(Display* dpy, const std::string& title) {
+-    Window root = DefaultRootWindow(dpy);
++Window findWindowRecursive(Display* dpy, Window parent, const std::string& title, int depth) {
++    if (depth > 8) return None;
+     Window root_return = None, parent_return = None;
+     Window* children = nullptr;
+     unsigned int child_count = 0;
+-    if (!XQueryTree(dpy, root, &root_return, &parent_return, &children, &child_count)) return None;
++    if (!XQueryTree(dpy, parent, &root_return, &parent_return, &children, &child_count)) return None;
+ 
+     Window found = None;
+-    for (unsigned int i = 0; i < child_count && found == None; ++i) {
+-        if (windowName(dpy, children[i]) == title) found = children[i];
++    for (unsigned int i = 0; i < child_count && found == None; ++i) {
++        if (windowName(dpy, children[i]) == title) {
++            found = children[i];
++        } else {
++            found = findWindowRecursive(dpy, children[i], title, depth + 1);
++        }
+     }
+     if (children) XFree(children);
+     return found;
+ }
+ 
++Window findWindow(Display* dpy, const std::string& title) {
++    return findWindowRecursive(dpy, DefaultRootWindow(dpy), title, 0);
++}
++
+ // Looks for the named output, then the primary one, then the first one.
+ bool outputRect(Display* dpy, const std::string& output, Rect& rect) {
