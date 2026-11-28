@@ -60,6 +60,8 @@ void Scene2DRuntime::beginPrewarm() {
 }
 
 bool Scene2DRuntime::stepPrewarm(std::chrono::milliseconds budget) {
+    LOG_TAG_I("RESOLUTION", "stepPrewarm entered: done=%d image_index=%zu layers=%zu",
+              prewarm_done_, prewarm_image_index_, ctx.scene.layers.size());
     if (prewarm_done_) return true;
     const auto deadline = std::chrono::steady_clock::now() + std::max(budget, std::chrono::milliseconds(1));
     bool did_work = false;
@@ -93,7 +95,10 @@ bool Scene2DRuntime::stepPrewarm(std::chrono::milliseconds budget) {
             }
         } else if (prewarm_image_index_ < ctx.scene.layers.size()) {
             Layer* layer = ctx.scene.layers[prewarm_image_index_];
+            LOG_TAG_I("RESOLUTION", "prewarm layer: index=%zu ptr=%p",
+                      prewarm_image_index_, (void*)layer);
             auto* image = dynamic_cast<ImageLayer*>(layer);
+            LOG_TAG_I("RESOLUTION", "prewarm image cast: success=%d", image != nullptr);
             const sg_image source_image =
                 image && image->requiresSceneColor() ? (sg_image)scene_targets[0].image : sg_image{SG_INVALID_ID};
             if (!image || image->prewarmEffectTargetsStep(ctx, prewarm_image_target_cursor_, source_image)) {
