@@ -84,6 +84,53 @@ bool ImageLayer::ensureEffectTargets(EngineContext& ctx, sg_image source_image) 
         width = dimensions.first;
         height = dimensions.second;
     }
+
+    // Temporary diagnostics: report the actual sizing decision, including every pass blocker.
+    static int resolution_diag_count = 0;
+    if (resolution_diag_count < 8) {
+        ++resolution_diag_count;
+        const ScreenRect rect = screenRect(ctx);
+        const auto [displayed_width, displayed_height] = displayedPixelSize(ctx);
+        LOG_TAG_I("RESOLUTION",
+                  "ensure layer='%s' source=%dx%d target=%dx%d eligible=%d mode=%d fixed=%dx%d "
+                  "physical=%.1fx%.1f renderer=%.1fx%.1f scene_scale=%.5f rect=%.1fx%.1f "
+                  "displayed=%.1fx%.1f flags(fullscreen=%d copy_background=%d compose=%d)",
+                  name.c_str(), source_size.width, source_size.height, width, height, eligible,
+                  (int)ctx.resolution.mode, ctx.resolution.width, ctx.resolution.height,
+                  ctx.scene.physical_view_width, ctx.scene.physical_view_height,
+                  ctx.renderer.view_width, ctx.renderer.view_height, ctx.scene.render_scale,
+                  rect.width, rect.height, displayed_width, displayed_height,
+                  is_fullscreen, copy_background, is_compose_region);
+
+        for (size_t ei = 0; ei < effects.size(); ++ei) {
+            const Effect* effect = effects[ei];
+            if (!effect) {
+                LOG_TAG_I("RESOLUTION", "  effect[%zu]=null", ei);
+                continue;
+            }
+            for (size_t pi = 0; pi < effect->passes.size(); ++pi) {
+                const ShaderPass* pass = effect->passes[pi];
+                if (!pass) {
+                    LOG_TAG_I("RESOLUTION", "  pass[%zu:%zu]=null", ei, pi);
+                    continue;
+                }
+                bool composite = false;
+                for (const auto& [slot, binding] : pass->render_texture_bindings) {
+                    const bool is_composite = effect_resolution::isCompositeBinding(binding);
+                    composite = composite || is_composite;
+                    LOG_TAG_I("RESOLUTION", "    binding slot=%d name='%s' composite=%d",
+                              slot, binding.c_str(), is_composite);
+                }
+                LOG_TAG_I("RESOLUTION",
+                          "  pass[%zu:%zu] shader='%s' pixel_exact=%d texture0=%u target='%s' "
+                          "render_scale=%.3f composite=%d",
+                          ei, pi, pass->shader_name.c_str(), pass->pixel_exact,
+                          pass->pass_textures.texture0.id, pass->render_target.c_str(),
+                          pass->render_scale, composite);
+            }
+        }
+    }
+
     effect_logical_scale = std::max(1.0f, (float)source_size.width / (float)std::max(1, width));
     if (effect_target_width == width && effect_target_height == height && effect_targets[0].image.id != SG_INVALID_ID &&
         effect_targets[1].image.id != SG_INVALID_ID && effect_targets[0].texture_view.id != SG_INVALID_ID &&
