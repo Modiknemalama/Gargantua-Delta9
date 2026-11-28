@@ -319,6 +319,19 @@ void ImageLayer::renderEffectChain(EngineContext& ctx, sg_image src_img, sg_view
     effect_source_view = base_view;
     if (base_view.id == SG_INVALID_ID || !ensureEffectTargets(ctx, base_img)) return;
 
+    // Temporary diagnostics: verify the ping-pong target that the chain will actually render into.
+    static int resolution_chain_diag_count = 0;
+    if (resolution_chain_diag_count < 8) {
+        ++resolution_chain_diag_count;
+        const sg_image_desc target_desc = sg_query_image_desc(effect_targets[0].image);
+        LOG_TAG_I("RESOLUTION",
+                  "chain layer='%s' effect_target=%dx%d image_desc=%dx%d image_id=%u "
+                  "renderer_before_pass=%.1fx%.1f",
+                  name.c_str(), effect_target_width, effect_target_height,
+                  target_desc.width, target_desc.height, effect_targets[0].image.id,
+                  ctx.renderer.view_width, ctx.renderer.view_height);
+    }
+
     IRenderObserver& diag = renderObserver();
 
     // Skip the chain when its inputs are unchanged and no pass reads time, pointer, parallax or audio.
@@ -376,6 +389,18 @@ void ImageLayer::renderEffectChain(EngineContext& ctx, sg_image src_img, sg_view
                 auto& target = named_effect_targets[pass->render_target];
                 if (!target.ensureSize(target_width, target_height, pass->render_target)) continue;
                 named_target = &target;
+
+                if (resolution_chain_diag_count < 16) {
+                    ++resolution_chain_diag_count;
+                    const sg_image_desc named_desc = sg_query_image_desc(target.currentWrite().image);
+                    LOG_TAG_I("RESOLUTION",
+                              "chain pass='%s' target='%s' base=%dx%d pass_scale=%.3f "
+                              "requested=%dx%d actual=%dx%d renderer_view=%.1fx%.1f",
+                              pass->shader_name.c_str(), pass->render_target.c_str(),
+                              effect_target_width, effect_target_height, pass->render_scale,
+                              target_width, target_height, named_desc.width, named_desc.height,
+                              ctx.renderer.view_width, ctx.renderer.view_height);
+                }
             }
 
             if (diag.isPassDisabled(pass_idx)) {
