@@ -34,7 +34,7 @@ x11_state=0
 check_patch "HDR" "$HDR_PATCH" || hdr_state=$?
 check_patch "X11" "$X11_PATCH" || x11_state=$?
 
-if [[ "$hdr_state" -gt 2 || "$x11_state" -gt 2 ]]; then
+if [[ "$hdr_state" -eq 1 || "$x11_state" -eq 1 ]]; then
   exit 1
 fi
 
